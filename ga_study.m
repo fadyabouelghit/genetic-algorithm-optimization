@@ -209,7 +209,7 @@ methods (Static)
 
         agg = table();
         if isfile(runsCsv)
-            agg = readtable(runsCsv);
+            agg = local_readRuns(runsCsv);
             writetable(agg, fullfile(studyDir, 'aggregate.csv'));
             local_writeReport(agg, fullfile(studyDir, 'report.csv'));
         end
@@ -254,7 +254,7 @@ methods (Static)
         if ~isfile(runsCsv)
             error('ga_study:noRuns', 'No runs.csv in %s', studyDir);
         end
-        tbl = readtable(runsCsv);
+        tbl = local_readRuns(runsCsv);
     end
 
     function tbl = listStudies()
@@ -305,6 +305,14 @@ end % classdef
 
 
 % --- file-local helpers -----------------------------------------------------
+
+function tbl = local_readRuns(runsCsv)
+%LOCAL_READRUNS  Read runs.csv with the X-Y-Z code as text. Left to itself,
+%   readtable takes a code such as 1-1-1 for a date.
+    opts = detectImportOptions(runsCsv);
+    opts = setvartype(opts, 'code', 'string');
+    tbl  = readtable(runsCsv, opts);
+end
 
 function runs = local_buildPlan(codes, overrides, mode)
     if isempty(codes)

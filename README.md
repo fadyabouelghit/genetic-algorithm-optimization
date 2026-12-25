@@ -24,8 +24,10 @@ Signal levels come from the [QuaDRiGa](https://quadriga-channel-model.de/) chann
 ### 1. MATLAB
 
 - MATLAB R2021a or newer.
-- **Statistics and Machine Learning Toolbox**, for the exhaustive searches and the box plots in `ga_postanalysis.m`.
-- **Parallel Computing Toolbox**, needed by the exhaustive searches. The GA also uses it if you have it.
+- **Statistics and Machine Learning Toolbox**, for the exhaustive searches and for the box plots in
+  `optimize_base_station_ga.m` and `ga_postanalysis.m`.
+- **Parallel Computing Toolbox**, needed by the exhaustive searches. The GA also uses it if a
+  parallel pool is open: MATLAB may open one by itself, otherwise run `parpool` first.
 
 ### 2. QuaDRiGa
 
