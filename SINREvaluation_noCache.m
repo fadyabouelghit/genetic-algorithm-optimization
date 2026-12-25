@@ -31,7 +31,7 @@ function [user_positions, df_users_table, total_connected_users, total_transmitt
         subset_x_min, subset_x_max, subset_y_min, subset_y_max, threshold, containsMbs, antennaObjectMbs);
 
     total_connected_users = sum(df_users_table.is_connected);
-    total_transmitted_pwr = sum(tx_power);
+    total_transmitted_pwr = sum(dbm_to_mw(tx_power(:)) .* (power_status(:) >= 0.5));   % mW, off FBSs count 0
 end
 
 function user_positions = generate_user_positions(x_min, x_max, y_min, y_max, num_users)
@@ -156,6 +156,8 @@ function [df_users, df_users_table] = calculate_power_iterator(antenna_object, n
             df_users(:,no_fbs + mbs_idx) = sample_nearest(P_mbs, user_positions);
         end
     end
+
+    df_users = df_users .* 10^(-building_loss_db()/10);   % 0 dB when the loss is off
 
     df_users_table = convert_to_dataframe_style(df_users);
 

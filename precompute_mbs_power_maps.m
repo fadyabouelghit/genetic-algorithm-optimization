@@ -1,9 +1,10 @@
 function cache = precompute_mbs_power_maps(mbs_params, antennaObjectMbs, subset, scenario, mode, ue_height, cacheDir, returnCell)
 % Precompute (or load) per-MBS, per-band power maps and store them in a cache struct array.
 % Inputs:
-%   mbs_params        : 4×N [x; y; z; power]
+%   mbs_params        : 4×N [y; x; z; power], i.e. rows 1 and 2 already swapped
+%                       by the caller (legacy convention)
 %   antennaObjectMbs  : nBands×N array of antenna templates (one per band per MBS)
-%   subset            : struct with fields xmin, xmax, ymin, ymax
+%   subset            : struct with fields xmin, xmax, ymin, ymax (true, unswapped area)
 %   scenario          : e.g., '3GPP_38.901_UMa_LOS'
 %   mode              : e.g., 'quick'
 %   ue_height         : e.g., 1.5
@@ -17,6 +18,11 @@ function cache = precompute_mbs_power_maps(mbs_params, antennaObjectMbs, subset,
 %
 % Notes:
 %   - Ensures all sites/bands share identical x_coords/y_coords; warns if not.
+%   - The macro coordinates arrive swapped, so the map is computed with the area
+%     limits swapped too. Its rows then follow true x and its columns true y,
+%     which is the (x, y) order sample_nearest reads. Before 2026-12-24 the
+%     limits were not swapped: maps of non-square areas stopped at x = ymax and
+%     users beyond it got the value at the map edge.
 %   - Uses on-disk caching keyed by MD5 of the config (incl. band) to avoid recomputing.
 
     arguments
@@ -81,8 +87,8 @@ function cache = precompute_mbs_power_maps(mbs_params, antennaObjectMbs, subset,
 
                 [cellMaps, x_coords, y_coords] = ant.power_map( ...
                     scenario, mode, 1, ...
-                    subset.xmin, subset.xmax, subset.ymin, subset.ymax, ...
-                    ue_height, pw);
+                    subset.ymin, subset.ymax, subset.xmin, subset.xmax, ...
+                    ue_height, pw);   % limits swapped to match the swapped x, y
 
                 map = sum(cat(3, cellMaps{:}), 3);
                 map = single(map);
@@ -144,7 +150,8 @@ function key = make_mbs_key(x,y,z,pw,scenario,mode,ue_height,subset,band,center_
                      'scenario',string(scenario), 'mode',string(mode), ...
                      'ue',ue_height, ...
                      'xmin',subset.xmin,'xmax',subset.xmax,'ymin',subset.ymin,'ymax',subset.ymax, ...
-                     'band',band, 'fc',center_freq);
+                     'band',band, 'fc',center_freq, ...
+                     'grid','area_swapped');   % keeps the older, cut-off maps from being reused
     s = jsonencode(payload);
     key = md5_of_string(s);
 end

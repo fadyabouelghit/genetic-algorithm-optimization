@@ -1,0 +1,7 @@
+# Python packages for the letter experiments (see LETTER_EXPERIMENTS.md)
+numpy
+pandas
+matplotlib
+h5py
+tabulate
+scipy    # de_reference_2fbs.py only

@@ -436,12 +436,12 @@ bsBandIds = [fbsFreqFlags, mbsSlotBandsFinal];
         0, params.spaceLimit(1), 0, params.spaceLimit(2), params.maxUsers, params.sinrThreshold, containsMbs, antennaObjectMbs, params.mbsCache, bsBandIds, mbsSlotMapFinal);
 
 % Final controllable power (active FBS power + activated macro capacity
-% carriers, 20 W each when the toggle is on) -- mirrors the cost's power term
+% carriers when the toggle is on, all in mW) -- mirrors the cost's power term
 % in evaluatePopulation so the reported number matches what fed the fitness.
-finalActiveFbsPower = sum(fbsBlock(4:blockSize:end) .* (fbsBlock(5:blockSize:end) >= 0.5));
+finalActiveFbsPower = sum(dbm_to_mw(fbsBlock(4:blockSize:end)) .* (fbsBlock(5:blockSize:end) >= 0.5));   % mW, off = 0
 finalMacroCapPower = 0;
 if numMbs > 0 && params.powerIncludesMacroCapacity
-    finalMacroCapPower = sum(mbs_power(siteIsBaseMbsFinal) .* mbsCapacityFlags);
+    finalMacroCapPower = sum(dbm_to_mw(mbs_power(siteIsBaseMbsFinal)) .* mbsCapacityFlags);
 end
 finalControlledPower      = finalActiveFbsPower + finalMacroCapPower;
 finalNumActiveCapCarriers = sum(mbsCapacityFlags >= 0.5);
@@ -470,7 +470,7 @@ if params.verbose > 0
     fprintf(' - FBS-connected Users: %d\n', fbsUsers);
     fprintf(' - MBS-connected Users: %d (coverage: %d, capacity: %d)\n', ...
         mbsUsers, mbsCoverageUsers, mbsCapacityUsers);
-    fprintf('Total Transmitted Power: %.2f W\n', transmittedPower);
+    fprintf('Total Transmitted Power: %.2f mW\n', transmittedPower);
     fprintf('Avg. Sum Rate: %.2f bps/Hz\n', avg_rate_connected_bpsHz);
 
     
@@ -484,7 +484,7 @@ if params.verbose > 0
         paramNames{base + 1} = sprintf('BS%d X (m)', bs);
         paramNames{base + 2} = sprintf('BS%d Y (m)', bs);
         paramNames{base + 3} = sprintf('BS%d Z (m)', bs);
-        paramNames{base + 4} = sprintf('BS%d Power (W)', bs);
+        paramNames{base + 4} = sprintf('BS%d Power (dBm)', bs);
         paramNames{base + 5} = sprintf('BS%d Power Status', bs);
         paramNames{base + 6} = sprintf('BS%d fbsFreqFlag', bs);
     end
@@ -650,7 +650,7 @@ if params.verbose > 0
     for bs = 1:numBS
         plot(generations, powers(:, bs), '--', 'Color', colors(bs,:), 'DisplayName', sprintf('Power BS%d', bs));
     end
-    ylabel('Transmitted Power (W)');
+    ylabel('Transmitted Power (dBm)');
     minPower = min(powers(:));
     maxPower = max(powers(:));
     ylim([minPower-0.5, maxPower+0.5]);

@@ -7,11 +7,11 @@ function [user_positions, df_users_table, total_connected_users, total_transmitt
 %     tx_x, tx_y         : X and Y coordinates of each FBS
 %     tx_height          : Heights of each FBS
 %     no_fbs             : Number of Flying Base Stations (FBSs)
-%     tx_power           : Transmission power for each FBS
+%     tx_power           : Transmission power for each FBS (dBm)
 %     mbs_x, mbs_y       : Coordinates of MBSs (optional, retained for API
 %                          continuity; map sampling uses mbsCache).
 %     mbs_height         : Heights of MBSs (optional)
-%     mbs_power          : Transmission power for each MBS
+%     mbs_power          : Transmission power for each MBS (dBm)
 %     subset_x_min/max,
 %     subset_y_min/max   : Bounds for the region of interest
 %     num_users          : Number of users
@@ -36,7 +36,7 @@ function [user_positions, df_users_table, total_connected_users, total_transmitt
 %     user_positions         : Matrix of user coordinates
 %     df_users_table         : Table with power values and SINRs per BS
 %     total_connected_users  : Total number of connected users (SINR ≥ threshold)
-%     total_transmitted_pwr  : Sum of transmission power of all active FBSs
+%     total_transmitted_pwr  : Sum of transmission power of all active FBSs (mW)
 %     ...
 %     mbs_coverage_connected : Connected users served by an MBS coverage-band
 %                              slot (mbsSlotMap bandIdx 1)
@@ -117,8 +117,8 @@ function [user_positions, df_users_table, total_connected_users, total_transmitt
             fbs_connected_users, mbs_coverage_connected, mbs_capacity_connected, total_connected_users);
     end
 
-    % total_transmitted_pwr = sum(tx_power .* power_status);
-    total_transmitted_pwr = sum(tx_power);
+    % Powers are in dBm: convert to mW before adding. Off FBSs count as 0 mW.
+    total_transmitted_pwr = sum(dbm_to_mw(tx_power(:)) .* (power_status(:) >= 0.5));
 end
 
 function user_positions = generate_user_positions(x_min, x_max, y_min, y_max, num_users)
@@ -269,6 +269,8 @@ function [df_users, df_users_table, avg_rate_connected_bpsHz, sum_rate_connected
             df_users(:, col) = sample_nearest(P_mbs, user_positions);
         end
     end
+
+    df_users = df_users .* 10^(-building_loss_db()/10);   % 0 dB when the loss is off
 
     df_users_table = convert_to_dataframe_style(df_users);
 

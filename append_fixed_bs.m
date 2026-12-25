@@ -11,7 +11,7 @@ function [mbs_params, antennaObjectMbs, containsMbs, numMbs] = append_fixed_bs(m
 %                        .x        world x-coordinate (same frame as generate_hex_sites xs)
 %                        .y        world y-coordinate
 %                        .height   antenna height (m)
-%                        .power    transmit power (W)
+%                        .power    transmit power (dBm)
 %                        .antenna  (optional) 1×nBands antenna template row;
 %                                  defaults to defaultAntenna if omitted/empty
 %   defaultAntenna   : 1×nBands antenna template row used when an extra omits .antenna

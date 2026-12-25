@@ -157,7 +157,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
         %
         % Total: 13 femtos.
 
-        descr = '13 outdoor femtos (5 m, 0.25 W) hand-placed in MBS dead zones';
+        descr = '13 outdoor femtos (5 m, 24 dBm) hand-placed in MBS dead zones';
 
         positions = [ ...
             % --- Bottom strip ---
@@ -187,7 +187,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
             extras(k).x       = positions(k, 1);
             extras(k).y       = positions(k, 2);
             extras(k).height  = 5;          % outdoor lamppost height
-            extras(k).power   = 0.25;       % 24 dBm
+            extras(k).power   = 24;         % dBm (0.25 W)
             extras(k).antenna = defaultFemtoAnt;
         end
 
@@ -203,7 +203,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
         % Total: 18 femtos. Positions are clipped to the margin'd map so
         % calling this with a smaller scenario won't push BSs off-grid.
 
-        descr = '18 outdoor femtos (5 m, 0.25 W) hand-placed for 4000x3000 / 2 MBS';
+        descr = '18 outdoor femtos (5 m, 24 dBm) hand-placed for 4000x3000 / 2 MBS';
 
         positions = [ ...
             % --- Bottom strip (y < 400) ---
@@ -238,7 +238,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
             extras(k).x       = max(exp.margin, min(exp.W - exp.margin, positions(k, 1)));
             extras(k).y       = max(exp.margin, min(exp.H - exp.margin, positions(k, 2)));
             extras(k).height  = 5;
-            extras(k).power   = 0.25;
+            extras(k).power   = 24;         % dBm (0.25 W)
             extras(k).antenna = defaultFemtoAnt;
         end
 
@@ -247,7 +247,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
         % -------------------------------------------------------------------
         % Stub: uniform random scatter of indoor residential HeNBs.
 
-        descr = '20 indoor residential femtos (3 m, 0.1 W) — uniform random';
+        descr = '20 indoor residential femtos (3 m, 20 dBm) — uniform random';
 
         N    = 20;
         seed = 42;
@@ -260,7 +260,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
             extras(k).x       = fx(k);
             extras(k).y       = fy(k);
             extras(k).height  = 3;          % residential
-            extras(k).power   = 0.1;        % 20 dBm
+            extras(k).power   = 20;         % dBm (0.1 W)
             extras(k).antenna = defaultFemtoAnt;
         end
 
@@ -270,7 +270,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
         % Stub: ring of femtos along an iso-distance contour from the MBS
         % nominal position. Useful for studying cell-edge throughput uplift.
 
-        descr = 'ring of 12 femtos (5 m, 0.25 W) at radius 600 m from MBS centre';
+        descr = 'ring of 12 femtos (5 m, 24 dBm) at radius 600 m from MBS centre';
 
         % MBS nominal centre — pulled from the same hex generator as ga_experiment
         if exp.numMbs == 1
@@ -296,7 +296,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
             extras(k).x       = fx(k);
             extras(k).y       = fy(k);
             extras(k).height  = 5;
-            extras(k).power   = 0.25;
+            extras(k).power   = 24;         % dBm (0.25 W)
             extras(k).antenna = defaultFemtoAnt;
         end
 
@@ -325,7 +325,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
                 mxs = exp.xs; mys = exp.ys;
             end
 
-            descr = sprintf('%d MBS rings × %d femtos @ R=%.0f m (5 m, 0.25 W)', ...
+            descr = sprintf('%d MBS rings × %d femtos @ R=%.0f m (5 m, 24 dBm)', ...
                             numel(mxs), N, R);
 
             theta = linspace(0, 2*pi, N+1); theta(end) = [];
@@ -338,7 +338,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
                     extras(idx).x       = max(exp.margin, min(exp.W - exp.margin, fx));
                     extras(idx).y       = max(exp.margin, min(exp.H - exp.margin, fy));
                     extras(idx).height  = 5;
-                    extras(idx).power   = 0.25;
+                    extras(idx).power   = 24;         % dBm (0.25 W)
                     extras(idx).antenna = defaultFemtoAnt;
                     idx = idx + 1;
                 end
@@ -349,7 +349,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
         % -------------------------------------------------------------------
         % Stub: regular hex lattice of femtos with chosen ISD.
 
-        descr = 'hex lattice of femtos at ISD=400 m (3 m, 0.1 W)';
+        descr = 'hex lattice of femtos at ISD=400 m (3 m, 20 dBm)';
 
         femtoISD    = 400;
         femtoMargin = 200;
@@ -370,7 +370,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
             extras(k).x       = fx(k);
             extras(k).y       = fy(k);
             extras(k).height  = 3;
-            extras(k).power   = 0.1;
+            extras(k).power   = 20;         % dBm (0.1 W)
             extras(k).antenna = defaultFemtoAnt;
         end
 
@@ -391,7 +391,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
 
             K = round(opt.numHotspots);
             N = round(opt.femtosPerHotspot);
-            descr = sprintf('%d hotspot cluster(s) × %d femtos (5 m, 0.25 W)', K, N);
+            descr = sprintf('%d hotspot cluster(s) × %d femtos (5 m, 24 dBm)', K, N);
 
             if exp.numMbs == 1
                 [mxs, mys] = generate_hex_sites(exp.W, exp.H, exp.ISD, exp.margin, exp.numMbs);
@@ -435,7 +435,7 @@ function [extras, descr] = build_femto_extras(modeName, exp, defaultFemtoAnt, op
                     extras(idx).x       = fx;
                     extras(idx).y       = fy;
                     extras(idx).height  = 5;
-                    extras(idx).power   = 0.25;
+                    extras(idx).power   = 24;         % dBm (0.25 W)
                     extras(idx).antenna = defaultFemtoAnt;
                     idx = idx + 1;
                 end
@@ -528,14 +528,14 @@ function fig = preview_layout(exp, extras, descr, modeName)
     xlim(ax, [0 exp.W]); ylim(ax, [0 exp.H]);
 end
 
-function r = femto_radius_hint_m(power_W)
+function r = femto_radius_hint_m(power_dBm)
 % Very rough free-space breakeven radius for visualization only.
 % NOT used by SINREvaluation; just shades a cosmetic disk on the preview.
-    if power_W <= 0.05      % <= 17 dBm
+    if power_dBm <= 17      % 0.05 W
         r = 25;
-    elseif power_W <= 0.12  % residential ~20 dBm
+    elseif power_dBm <= 21  % residential ~20 dBm
         r = 40;
-    elseif power_W <= 0.30  % outdoor ~24 dBm
+    elseif power_dBm <= 25  % outdoor ~24 dBm
         r = 70;
     else
         r = 100;

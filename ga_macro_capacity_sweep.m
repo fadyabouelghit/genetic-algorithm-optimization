@@ -9,7 +9,7 @@
 %       FBS-only baseline; only a few gamma anchors (it is flat in gamma).
 %
 % Cost: the new power-aware cost with powerIncludesMacroCapacity = true, so an
-% activated capacity carrier costs its 20 W. Pure connectivity-vs-power shaping
+% activated capacity carrier costs its transmit power (in mW). Pure connectivity-vs-power shaping
 % (beta = 1, fbsWeight = 0). FBS band locked to coverage. No .mat dumps.
 %
 % Scenarios: 1-1-1 (1 FBS, 1 macro) and 2-1-1 (2 FBS, 1 macro).

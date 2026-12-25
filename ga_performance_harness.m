@@ -45,7 +45,7 @@ end
 coverageFreq = 2e9;
 capacityFreq = 2.6e9;
 fbsAntenna = [setup_antenna(coverageFreq), setup_antenna(capacityFreq)];
-mbsAntenna = setup_antenna();
+mbsAntenna = [setup_antenna(coverageFreq), setup_antenna(capacityFreq)];   % coverage + capacity carrier
 
 numMbs = 1;
 W = 2000; H = 1500;
@@ -53,7 +53,7 @@ margin = 100;
 ISD = 500;
 [xs, ys] = generate_hex_sites(W, H, ISD, margin, numMbs);
 mbs_height = 25;
-mbs_power  = 20;
+mbs_power  = 43;   % dBm
 [mbs_params, antennaObjectMbs, containsMbs, ~] = ...
     pack_mbs_params(xs, ys, mbs_height, mbs_power, mbsAntenna);
 tempForX = mbs_params(1,:);
@@ -172,7 +172,7 @@ for c = 1:totalConfigs
             'logFile',                  '', ...
             'numBS',                    numBS, ...
             'mbsBandId',                0, ...
-            'bounds',                   repmat([0 W; 0 H; 20 150; 7 10.5; 0 1; 0 1], numBS, 1), ...
+            'bounds',                   [repmat([0 W; 0 H; 20 150; 30 33.5; 0 1; 0 1], numBS, 1); repmat([0 1], numMbs, 1)], ...   % 6 per FBS + 1 capacity gene per macro
             'spaceLimit',               [W, H], ...
             'mbsCache',                 cache, ...
             'verbose',                  0, ...
@@ -189,7 +189,7 @@ for c = 1:totalConfigs
             status = 'ok';
             errmsg = '';
         catch ME
-            bestInd = NaN(1, 6*numBS);
+            bestInd = NaN(1, 6*numBS + numMbs);
             bestFit = NaN;
             history = struct();
             status  = 'error';
@@ -274,7 +274,7 @@ for c = 1:totalConfigs
             allRuns(end+1) = run; %#ok<SAGROW>
         end
 
-        fprintf('  Trial %d/%d: fitness=%.4f | users=%d (fbs=%d mbs=%d) | power=%.2fW | rate=%.2f | time=%.1fs | %s\n', ...
+        fprintf('  Trial %d/%d: fitness=%.4f | users=%d (fbs=%d mbs=%d) | power=%.2fmW | rate=%.2f | time=%.1fs | %s\n', ...
             t, nTrials, bestFit, ...
             run.numUsers, run.fbsUsers, run.mbsUsers, ...
             run.transmittedPower, run.avgRate, elapsed, status);
