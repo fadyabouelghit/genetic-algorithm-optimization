@@ -7,12 +7,14 @@ fbsWeightGrid  = [0.4 0.6];
 fbsExpGrid     = [1 2];
 numFbsGrid     = [1 2];   
 
-% Base bounds for a single FBS (x, y, height, power, on/off)
+% Base bounds for a single FBS (x, y, height, power, on/off, band flag)
 baseBounds = [0   W;      % x
               0   H;      % y
               20  150;    % height
-              7   10.5;   % power
-              0   1];     % power status or binary var
+              30  33.5;   % power (dBm)
+              0   1;      % power status
+              0   1];     % band flag
+numMbs = size(mbs_params, 2);   % one capacity gene per macro follows the FBS genes
 
 % Directory for log files (per run)
 logDir = './logs_grid';
@@ -37,7 +39,7 @@ for nFbs = numFbsGrid
 
                     % --- Update GA / fitness parameters for this run ---
                     params.numBS = nFbs;
-                    params.bounds = repmat(baseBounds, nFbs, 1);
+                    params.bounds = [repmat(baseBounds, nFbs, 1); repmat([0 1], numMbs, 1)];
 
                     params.fitnessWeights.beta       = betaVal;
                     params.fitnessWeights.gamma      = gammaVal;

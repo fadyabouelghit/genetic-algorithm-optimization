@@ -82,7 +82,7 @@ function ga_postanalysis(resultsDir)
 
     fprintf('=== Top 10 Configurations (by mean connected users) ===\n');
     fprintf('%-5s %-5s %-4s %-5s %-5s %-5s %-12s %-7s %-7s %-8s %-7s %-8s\n', ...
-        'Rank', 'CfgID', 'nBS', 'Pop', 'XO', 'Mut', 'Preset', 'Users', 'StdU', 'Power(W)', 'Rate', 'Time(s)');
+        'Rank', 'CfgID', 'nBS', 'Pop', 'XO', 'Mut', 'Preset', 'Users', 'StdU', 'Power(mW)', 'Rate', 'Time(s)');
     for r = 1:min(10, nConfigs)
         c = rankOrder(r);
         cfg = configs(c);
@@ -103,7 +103,7 @@ function ga_postanalysis(resultsDir)
     % Metrics to boxplot: {field on allRuns, ylabel, filename suffix}
     metricsToPlot = {
         'numUsers',         'Connected Users',        'users';
-        'transmittedPower', 'Transmitted Power (W)',   'power';
+        'transmittedPower', 'Transmitted Power (mW)',   'power';
         'avgRate',          'Avg Sum Rate (bps/Hz)',   'rate';
         'bestFitness',      'Fitness (warning: scale varies by preset)', 'fitness';
     };

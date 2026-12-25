@@ -19,7 +19,7 @@ function [fitness, details] = evaluatePopulation(l, population, verbose, n_fbs, 
     if ~isfield(weightParams, 'gaControlsMbsCapacity'), weightParams.gaControlsMbsCapacity = true; end
     if ~isfield(weightParams, 'mbsBandPolicy'), weightParams.mbsBandPolicy = []; end
     % Toggle: when true, the power term also charges for each macro capacity
-    % carrier the GA switches on (20 W each). When false, only FBS power is
+    % carrier the GA switches on (mbs_power, in mW). When false, only FBS power is
     % charged -> the original FBS-only cost.
     if ~isfield(weightParams, 'powerIncludesMacroCapacity'), weightParams.powerIncludesMacroCapacity = true; end
     beta = weightParams.beta;
@@ -50,7 +50,7 @@ function [fitness, details] = evaluatePopulation(l, population, verbose, n_fbs, 
 
     fbsBoundRows = bounds(1:6*n_fbs, :);
     powerBounds = fbsBoundRows(4:6:end, :);
-    maxPower = sum(powerBounds(:,2));
+    maxPower = sum(dbm_to_mw(powerBounds(:,2)));   % mW (bounds are in dBm)
     minPower = 0;
 
     mbs_x = mbs_params(1,:); mbs_y = mbs_params(2,:);
@@ -78,10 +78,10 @@ function [fitness, details] = evaluatePopulation(l, population, verbose, n_fbs, 
     end
 
     % Max controllable power: every FBS at its upper bound + (if toggled on)
-    % every base-macro capacity carrier switched on (20 W each).
+    % every base-macro capacity carrier switched on. All in mW.
     baseMbsPowerTotal = 0;
     if powerIncludesMacroCapacity && numMbs > 0
-        baseMbsPowerTotal = sum(mbs_power(siteIsBaseMbs));
+        baseMbsPowerTotal = sum(dbm_to_mw(mbs_power(siteIsBaseMbs)));
     end
     maxPowerTotal = maxPower + baseMbsPowerTotal;
     if maxPowerTotal <= 0
@@ -100,7 +100,7 @@ function [fitness, details] = evaluatePopulation(l, population, verbose, n_fbs, 
         z = fbsBlock(3:blockSize:end);
         power = fbsBlock(4:blockSize:end);
         power_status = fbsBlock(5:blockSize:end);
-        activeFbsPower = sum(power(power_status >= 0.5));
+        activeFbsPower = sum(dbm_to_mw(power(power_status >= 0.5)));   % mW, off FBSs count 0
         if gaControlsFbsBand
             fbsFreqFlags = double(fbsBlock(6:blockSize:end) >= 0.5);
         else
@@ -123,7 +123,7 @@ function [fitness, details] = evaluatePopulation(l, population, verbose, n_fbs, 
             activeBaseCap        = siteIsBaseMbs & (mbsGenes >= 0.5);   % base macros only
             numActiveCapCarriers = sum(activeBaseCap);
             if powerIncludesMacroCapacity
-                macroCapPower = sum(mbs_power(activeBaseCap));
+                macroCapPower = sum(dbm_to_mw(mbs_power(activeBaseCap)));
             end
             [mbsSlotMap, mbsSlotBands] = build_mbs_slots(siteIsBaseMbs, siteFixedBand, mbsGenes);
         else

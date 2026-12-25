@@ -6,13 +6,13 @@ threshold = 5;
 tx_x = 1140;
 tx_y = 550;
 tx_height = 24;
-tx_power = 10.5;   
+tx_power = 33.5;   % dBm   
 power_status = 1;
 
 mbs_x = [300];       
 mbs_y = [350];     
 mbs_height = [25];        
-mbs_power = [20];
+mbs_power = [43];   % dBm
 mbs_params = [mbs_x; mbs_y; mbs_height; mbs_power]; 
 
 

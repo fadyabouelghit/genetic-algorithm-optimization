@@ -22,10 +22,18 @@ Each FBS is encoded with 6 decision variables:
 1. `x` position (m)
 2. `y` position (m)
 3. `z` altitude (m)
-4. transmit power (W)
+4. transmit power (dBm)
 5. power on/off status (binary)
+6. carrier band flag (binary; held at the coverage band when `gaControlsFbsBand` is false)
 
-So total chromosome size is `5 * numBS`.
+One binary gene per macro follows, which switches its capacity carrier on or off.
+Total chromosome size is `6 * numBS + numMbs`.
+
+## Powers and Building Loss
+
+- Transmit powers are in dBm everywhere, as QuaDRiGa reads them: macro 43 dBm per carrier, FBS 30 to 33.5 dBm, femtocells 20 or 24 dBm.
+- The cost adds powers in mW (`dbm_to_mw.m`). A station or carrier that is off counts as 0 mW.
+- An optional building loss (23 dB, for indoor users) is taken off every received signal. It is **off by default** (`building_loss.json`). Turn it on for one session with the environment variable `GA_BUILDING_LOSS=on`, or in MATLAB with `setenv('GA_BUILDING_LOSS', 'on')`. The letter's results use it.
 
 ## Execution Flow
 
@@ -45,13 +53,13 @@ So total chromosome size is `5 * numBS`.
 - `targetIdx = 1`: connectivity/power composite score
 - `targetIdx = 2`: maximize average connected-user spectral efficiency (`avg_rate_connected_bpsHz`)
 
-Single-objective GA currently uses `targetIdx = 2` (average rate).
+`optimize_base_station_ga.m` currently uses `targetIdx = 1` (connectivity and power).
 
 Tracked metrics include:
 - total connected users
 - FBS-connected users
 - MBS-connected users
-- total transmitted power
+- total transmitted power (mW)
 - average connected-user rate (bps/Hz)
 
 ## Run Instructions
@@ -87,8 +95,12 @@ If `enableLogging = true`, `optimizeBaseStation.m` writes a CSV under `logs/` wi
 ## Dependencies
 
 - MATLAB (tested with modern releases)
-- QuaDRiGa (required for `power_map` calls)
+- QuaDRiGa (required for `power_map` calls). The harness and exhaustive scripts look in `~/Documents/MATLAB/quadriga_src`; set `GA_QUADRIGA_PATH` to use another folder
 - Parallel Computing Toolbox recommended (`parfor` in SINR evaluation)
+
+## Letter Experiments and Python GAs
+
+The exhaustive searches (`ga_exhaustive_1fbs1mbs.m`, `ga_exhaustive_1fbs2mbs.m`) and the Python GAs that are compared with them (`letterexp/`, `e1` to `e3_e4` scripts) are described in [LETTER_EXPERIMENTS.md](LETTER_EXPERIMENTS.md).
 
 ## Notes
 

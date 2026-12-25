@@ -119,7 +119,7 @@ function [paretoFront, history] = optimizeBaseStationMoga(l, containsMbs, antenn
         if params.verbose > 0
             users = details.numUsers;
             power = details.transmittedPower;
-            fprintf('  Population stats | users(min/mean/max)=%.0f/%.1f/%.0f | power(min/mean/max)=%.2f/%.2f/%.2f W\n', ...
+            fprintf('  Population stats | users(min/mean/max)=%.0f/%.1f/%.0f | power(min/mean/max)=%.2f/%.2f/%.2f mW\n', ...
                 min(users), mean(users), max(users), min(power), mean(power), max(power));
             fprintf('  Operators: %d crossovers, %d mutations\n', crossovers, mutations);
 
@@ -128,7 +128,7 @@ function [paretoFront, history] = optimizeBaseStationMoga(l, containsMbs, antenn
                 fprintf('  No feasible Pareto points captured this generation.\n');
             else
                 [~, bestIdx] = max(currentFront.users - currentFront.power);
-                fprintf('  Pareto front size: %d | best trade-off users=%.0f, power=%.2f W, active FBS=%d\n', ...
+                fprintf('  Pareto front size: %d | best trade-off users=%.0f, power=%.2f mW, active FBS=%d\n', ...
                     numel(currentFront.users), currentFront.users(bestIdx), currentFront.power(bestIdx), currentFront.activeFbs(bestIdx));
             end
         end
@@ -368,7 +368,7 @@ function plotParetoHistory(history)
         plot3(sortedPower(:,1), sortedPower(:,2), sortedPower(:,3), '-k', 'LineWidth', 1.5, 'DisplayName', 'Final Front');
     end
 
-    xlabel('Transmitted Power (W)');
+    xlabel('Transmitted Power (mW)');
     ylabel('Connected Users');
     zlabel('Active FBS Count');
     title('Pareto Front Evolution (Power vs Connectivity vs Active FBS)');

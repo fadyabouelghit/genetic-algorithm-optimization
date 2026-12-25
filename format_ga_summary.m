@@ -29,7 +29,7 @@ function s = format_ga_summary(bestIndividual, bestFitness, history, params)
     lines(end+1, 1) = sprintf('Total Connected Users: %d', round(rm.numUsers));
     lines(end+1, 1) = sprintf(' - FBS-connected Users: %d', round(rm.fbsUsers));
     lines(end+1, 1) = sprintf(' - MBS-connected Users: %d', round(rm.mbsUsers));
-    lines(end+1, 1) = sprintf('Total Transmitted Power: %.2f W', rm.transmittedPower);
+    lines(end+1, 1) = sprintf('Total Transmitted Power: %.2f mW', rm.transmittedPower);
     lines(end+1, 1) = sprintf('Avg. Sum Rate: %.2f bps/Hz', rm.avgRate);
     lines(end+1, 1) = "Final Parameters:";
 
@@ -38,7 +38,7 @@ function s = format_ga_summary(bestIndividual, bestFitness, history, params)
         lines(end+1, 1) = sprintf('    BS%d X (m)           %g',  bs, bestIndividual(base + 1)); %#ok<AGROW>
         lines(end+1, 1) = sprintf('    BS%d Y (m)           %g',  bs, bestIndividual(base + 2)); %#ok<AGROW>
         lines(end+1, 1) = sprintf('    BS%d Z (m)           %g',  bs, bestIndividual(base + 3)); %#ok<AGROW>
-        lines(end+1, 1) = sprintf('    BS%d Power (W)       %g',  bs, bestIndividual(base + 4)); %#ok<AGROW>
+        lines(end+1, 1) = sprintf('    BS%d Power (dBm)     %g',  bs, bestIndividual(base + 4)); %#ok<AGROW>
         lines(end+1, 1) = sprintf('    BS%d Power Status    %d',  bs, round(bestIndividual(base + 5))); %#ok<AGROW>
         lines(end+1, 1) = sprintf('    BS%d fbsFreqFlag     %d',  bs, double(bestIndividual(base + 6) >= 0.5)); %#ok<AGROW>
     end
